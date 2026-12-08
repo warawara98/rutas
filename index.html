@@ -180,7 +180,7 @@ function tarjeta(p) {
   return `<div class="parada">
     <div class="num ${p.lat === null ? 'sin' : ''}">${p.n}</div>
     <div class="info">
-      <div class="nombre">${esc(p.nombre)}${p.reposicion ? '<span class="chip">Reposición</span>' : ''}</div>
+      <div class="nombre">${esc(p.nombre)}${p.reposicion ? '<span class="chip">Reposición</span>' : ''}${p.prioridad ? '<span class="chip" style="background:#FDE7E7;color:#B42318">Prioridad</span>' : ''}${p.agregada ? '<span class="chip" style="background:#E8E4F7;color:#4B3A9A">Nueva</span>' : ''}</div>
       <div class="dir">${esc(p.direccion)}</div>
       ${p.referencia ? `<div class="ref">${esc(p.referencia)}</div>` : ''}
       <div class="acc">
