@@ -24,6 +24,7 @@
     .barra { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 10px 14px;
            font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; background: var(--naranja); color: var(--morado); }
+    .btn.wa { background: #25D366; color: #fff; }
     .btn.sec { background: #fff; border: 1px solid var(--borde); color: var(--morado); }
     .lista { padding: 10px 12px 40px; }
     .parada { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; }
@@ -140,6 +141,17 @@ function mensajeError(e) {
 function esc(v) {
   return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+function telIntl(t) {
+  const d = String(t || '').replace(/\D/g, '');
+  if (d.length === 8) return '591' + d;
+  return d.length > 8 ? d : '';
+}
+function enlaceWhatsapp(p) {
+  const n = telIntl(p.telefono); if (!n) return '';
+  const nombre = String(p.nombre || '').trim().split(' ')[0];
+  const msg = `Hola${nombre ? ' ' + nombre : ''}, le escribe ${D.repartidor || 'el repartidor'} de DeltaX. Estoy en camino para entregarle su tarjeta TAKENOS.`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+}
 function enlaceIr(p) {
   if (p.lat !== null) return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
   if (p.url) return p.url;
@@ -166,7 +178,7 @@ const marcas = {};
 conCoord.forEach(p => {
   const icono = L.divIcon({ className: '', html: `<div class="marcador">${p.n}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
   marcas[p.n] = L.marker([p.lat, p.lng], { icon: icono }).addTo(mapa)
-    .bindPopup(`<b>${p.n}. ${esc(p.nombre)}</b><br>${esc(p.direccion)}<br><a href="${esc(enlaceIr(p))}" target="_blank" rel="noopener noreferrer">Ir con Google Maps</a>`);
+    .bindPopup(`<b>${p.n}. ${esc(p.nombre)}</b><br>${esc(p.direccion)}<br><a href="${esc(enlaceIr(p))}" target="_blank" rel="noopener noreferrer">Ir con Google Maps</a>${enlaceWhatsapp(p) ? ` · <a href="${esc(enlaceWhatsapp(p))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}`);
 });
 function verTodas() {
   if (conCoord.length) mapa.fitBounds(L.latLngBounds(conCoord.map(p => [p.lat, p.lng])).pad(0.15));
@@ -185,7 +197,8 @@ function tarjeta(p) {
       ${p.referencia ? `<div class="ref">${esc(p.referencia)}</div>` : ''}
       <div class="acc">
         <a class="btn" href="${esc(enlaceIr(p))}" target="_blank" rel="noopener noreferrer">Ir</a>
-        ${p.telefono ? `<a class="btn sec" href="tel:+${esc(p.telefono.length === 8 ? '591' + p.telefono : p.telefono)}">Llamar</a>` : ''}
+        ${telIntl(p.telefono) ? `<a class="btn sec" href="tel:+${esc(telIntl(p.telefono))}">Llamar</a>` : ''}
+        ${enlaceWhatsapp(p) ? `<a class="btn wa" href="${esc(enlaceWhatsapp(p))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
         ${p.lat !== null ? `<button class="btn sec" data-n="${p.n}">Ver en el mapa</button>` : ''}
       </div>
     </div>
