@@ -69,6 +69,8 @@
   <div class="barra">
     <button class="btn" id="btn-pdf">Descargar constancia (PDF)</button>
     <button class="btn sec" id="btn-todo">Ver todas en el mapa</button>
+    <a class="btn sec" id="btn-recorrido" target="_blank" rel="noopener noreferrer" style="display:none">Recorrido en Google Maps</a>
+    <div id="info-ruteo" style="display:none;width:100%;margin-top:4px;font-size:13px;color:#5B5570"></div>
   </div>
   <div class="lista" id="lista"></div>
   </div>
@@ -141,6 +143,20 @@ function mensajeError(e) {
 function esc(v) {
   return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+/** Decodifica una polilínea de Google (formato "encoded polyline") en [[lat, lng], …]. */
+function decodificarPolilinea(t) {
+  const pts = []; let i = 0, lat = 0, lng = 0;
+  while (i < t.length) {
+    let b, sh = 0, r = 0;
+    do { b = t.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32 && i < t.length);
+    lat += (r & 1) ? ~(r >> 1) : (r >> 1);
+    sh = 0; r = 0;
+    do { b = t.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32 && i < t.length);
+    lng += (r & 1) ? ~(r >> 1) : (r >> 1);
+    pts.push([lat / 1e5, lng / 1e5]);
+  }
+  return pts;
+}
 function telIntl(t) {
   const d = String(t || '').replace(/\D/g, '');
   if (d.length === 8) return '591' + d;
@@ -175,6 +191,24 @@ const sinCoord = D.paradas.filter(p => p.lat === null);
 const mapa = L.map('mapa', { zoomControl: true });
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mapa);
 const marcas = {};
+// Ruteo (opcional, lo hace el operador antes de publicar): recorrido por calles desde el punto de partida.
+if (D.ruteo) {
+  const R = D.ruteo;
+  (R.trazado || []).forEach(t => { const pts = decodificarPolilinea(t); if (pts.length > 1) L.polyline(pts, { color: '#4B3A9A', weight: 4, opacity: 0.75 }).addTo(mapa); });
+  if (R.partida) L.marker([R.partida.lat, R.partida.lng], { icon: L.divIcon({ className: '', html: '<div class="marcador" style="background:#4B3A9A;color:#fff">P</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) })
+    .bindPopup('Punto de partida').addTo(mapa);
+  // Google Maps admite hasta 9 paradas intermedias: se abre el recorrido de las próximas 10, en orden.
+  if (conCoord.length) {
+    const prox = conCoord.slice(0, 10), fin = prox[prox.length - 1], medio = prox.slice(0, -1);
+    const r = document.getElementById('btn-recorrido');
+    r.href = `https://www.google.com/maps/dir/?api=1&destination=${fin.lat},${fin.lng}` +
+      (medio.length ? '&waypoints=' + encodeURIComponent(medio.map(p => p.lat + ',' + p.lng).join('|')) : '') + '&travelmode=driving';
+    r.textContent = conCoord.length > 10 ? 'Recorrido en Google Maps (próximas 10)' : 'Recorrido en Google Maps';
+    r.style.display = '';
+  }
+  const info = document.getElementById('info-ruteo');
+  if (info && R.km) { info.textContent = `Recorrido sugerido: ${String(R.km).replace('.', ',')} km · unos ${R.minutos} min manejando${R.volver ? ' (con vuelta al punto de partida)' : ''}`; info.style.display = ''; }
+}
 conCoord.forEach(p => {
   const icono = L.divIcon({ className: '', html: `<div class="marcador">${p.n}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
   marcas[p.n] = L.marker([p.lat, p.lng], { icon: icono }).addTo(mapa)
@@ -192,7 +226,7 @@ function tarjeta(p) {
   return `<div class="parada">
     <div class="num ${p.lat === null ? 'sin' : ''}">${p.n}</div>
     <div class="info">
-      <div class="nombre">${esc(p.nombre)}${p.reposicion ? '<span class="chip">Reposición</span>' : ''}${p.prioridad ? '<span class="chip" style="background:#FDE7E7;color:#B42318">Prioridad</span>' : ''}${p.agregada ? '<span class="chip" style="background:#E8E4F7;color:#4B3A9A">Nueva</span>' : ''}</div>
+      <div class="nombre">${esc(p.nombre)}${p.reposicion ? '<span class="chip">Reposición</span>' : ''}${p.prioridad ? '<span class="chip" style="background:#FDE7E7;color:#B42318">Prioridad</span>' : ''}${p.agregada ? '<span class="chip" style="background:#E8E4F7;color:#4B3A9A">Nueva</span>' : ''}${p.fuera ? '<span class="chip" style="background:#FDE7E7;color:#B42318">Fuera de zona</span>' : ''}</div>
       <div class="dir">${esc(p.direccion)}</div>
       ${p.referencia ? `<div class="ref">${esc(p.referencia)}</div>` : ''}
       <div class="acc">
