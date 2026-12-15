@@ -12,49 +12,58 @@
   <link rel="stylesheet" href="leaflet.css">
   <script src="leaflet.js"></script>
   <style>
-    :root { --naranja: #EC9507; --morado: #251832; --borde: #E4E1E9; --texto-2: #6B6475; }
+    /* Diseño 2 (dic-2026): mismo estilo que la app de operadores (claro, acento naranja). */
+    :root { --naranja: #F47B20; --naranja-2: #FF8F3A; --naranja-osc: #D9620B; --naranja-suave: #FFF1E6; --naranja-borde: #FBC9A2;
+            --borde: #ECEBEF; --texto: #1B1722; --texto-2: #6B6676; --sombra: 0 1px 2px rgba(23,16,33,.04), 0 4px 14px rgba(23,16,33,.06); }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1F1A26; background: #F6F5F8; font-size: 15px; }
-    header { background: var(--morado); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 1000; }
-    header .marca { font-weight: 800; letter-spacing: .4px; font-size: 13px; color: #B9AFC6; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--texto); background: #F7F7F9; font-size: 15px; }
+    header { background: #fff; border-bottom: 1px solid var(--borde); padding: 14px 16px; position: sticky; top: 0; z-index: 1000; display: flex; gap: 12px; align-items: center;
+             box-shadow: 0 2px 10px rgba(23,16,33,.04); }
+    header .logo-caja { width: 44px; height: 44px; border-radius: 12px; background: var(--naranja-suave); color: var(--naranja); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    header .marca { font-weight: 800; letter-spacing: .5px; font-size: 12px; color: var(--naranja); }
     header .marca span { color: var(--naranja); }
-    header h1 { margin: 2px 0 2px; font-size: 20px; }
-    header .sub { font-size: 13px; color: #DCD5E5; }
+    header .marca small { color: var(--texto-2); font-weight: 600; letter-spacing: 0; }
+    header h1 { margin: 1px 0 1px; font-size: 19px; font-weight: 800; }
+    header .sub { font-size: 13px; color: var(--texto-2); }
     #mapa { height: 46vh; min-height: 260px; }
-    .barra { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 10px 14px;
-           font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; background: var(--naranja); color: var(--morado); }
-    .btn.wa { background: #25D366; color: #fff; }
-    .btn.sec { background: #fff; border: 1px solid var(--borde); color: var(--morado); }
-    .lista { padding: 10px 12px 40px; }
-    .parada { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; }
-    .num { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--naranja); color: var(--morado); font-weight: 800;
-           display: flex; align-items: center; justify-content: center; }
-    .num.sin { background: #E4E1E9; }
+    .barra { display: flex; gap: 8px; padding: 12px; background: #fff; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 11px 16px;
+           font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; color: #fff;
+           background: linear-gradient(180deg, var(--naranja-2) 0%, var(--naranja) 100%); box-shadow: 0 4px 12px rgba(244,123,32,.28); }
+    .btn.wa { background: #25D366; color: #fff; box-shadow: 0 4px 12px rgba(37,211,102,.25); }
+    .btn.sec { background: #fff; border: 1px solid var(--borde); color: var(--texto); box-shadow: none; }
+    .lista { padding: 12px 12px 40px; }
+    .parada { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; gap: 12px; box-shadow: var(--sombra); }
+    .num { flex: 0 0 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 800;
+           background: linear-gradient(180deg, var(--naranja-2) 0%, var(--naranja) 100%); display: flex; align-items: center; justify-content: center; }
+    .num.sin { background: #ECEBEF; color: var(--texto-2); }
     .info { flex: 1; min-width: 0; }
-    .nombre { font-weight: 700; }
-    .dir { margin-top: 2px; }
-    .ref { color: var(--texto-2); font-size: 13px; margin-top: 2px; }
-    .acc { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .acc .btn { padding: 8px 12px; font-size: 13px; }
-    .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #FBF1DE; color: #B7791F; margin-left: 6px; }
-    h2 { font-size: 14px; color: var(--texto-2); margin: 18px 2px 8px; text-transform: uppercase; letter-spacing: .5px; }
+    .nombre { font-weight: 700; font-size: 16px; }
+    .dir { margin-top: 3px; }
+    .ref { color: var(--texto-2); font-size: 13px; margin-top: 3px; }
+    .acc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .acc .btn { padding: 9px 13px; font-size: 13px; }
+    .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #FDEBD3; color: #8A520A; margin-left: 6px; }
+    h2 { font-size: 13px; color: var(--texto-2); margin: 20px 2px 10px; text-transform: uppercase; letter-spacing: .6px; }
     .pie { color: var(--texto-2); font-size: 12px; text-align: center; padding: 0 16px 30px; }
-    .marcador { background: var(--naranja); color: var(--morado); border: 2px solid #fff; border-radius: 50%; width: 28px; height: 28px;
+    .marcador { background: linear-gradient(180deg, var(--naranja-2) 0%, var(--naranja) 100%); color: #fff; border: 2px solid #fff; border-radius: 50%; width: 28px; height: 28px;
                 display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
     .estado { padding: 40px 20px; text-align: center; color: var(--texto-2); }
-    .vacio { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 24px; text-align: center; }
-    #pin { max-width: 340px; margin: 30px auto; padding: 0 16px; text-align: center; }
-    #pin input { font-size: 30px; letter-spacing: 12px; width: 160px; text-align: center; padding: 10px; border: 2px solid var(--borde); border-radius: 12px; margin: 14px 0; }
-    #pin input:focus { outline: none; border-color: var(--naranja); }
-    #pin .error { color: #B42318; font-weight: 700; min-height: 20px; }
+    .vacio { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 24px; text-align: center; box-shadow: var(--sombra); }
+    #pin { max-width: 360px; margin: 30px auto; padding: 24px 20px; text-align: center; background: #fff; border: 1px solid var(--borde); border-radius: 16px; box-shadow: var(--sombra); }
+    #pin input { font-size: 30px; letter-spacing: 12px; width: 170px; text-align: center; padding: 10px; border: 2px solid var(--borde); border-radius: 12px; margin: 14px 0; }
+    #pin input:focus { outline: none; border-color: var(--naranja); box-shadow: 0 0 0 3px rgba(244,123,32,.15); }
+    #pin .error { color: #C0322B; font-weight: 700; min-height: 20px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="marca">TAKE<span>NOS</span> · DELTAX</div>
-    <h1 id="titulo"></h1>
-    <div class="sub" id="sub"></div>
+    <div class="logo-caja"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4z"/><path d="m3.7 7.6 8.3 4.6 8.3-4.6"/><path d="M12 12.2v9"/></svg></div>
+    <div>
+      <div class="marca">TAKE<span>NOS</span> <small>· DELTAX</small></div>
+      <h1 id="titulo"></h1>
+      <div class="sub" id="sub"></div>
+    </div>
   </header>
   <div id="estado" class="estado">Cargando la ruta…</div>
   <form id="pin" autocomplete="off" style="display:none">
@@ -195,7 +204,7 @@ const marcas = {};
 if (D.ruteo) {
   const R = D.ruteo;
   (R.trazado || []).forEach(t => { const pts = decodificarPolilinea(t); if (pts.length > 1) L.polyline(pts, { color: '#4B3A9A', weight: 4, opacity: 0.75 }).addTo(mapa); });
-  if (R.partida) L.marker([R.partida.lat, R.partida.lng], { icon: L.divIcon({ className: '', html: '<div class="marcador" style="background:#4B3A9A;color:#fff">P</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) })
+  if (R.partida) L.marker([R.partida.lat, R.partida.lng], { icon: L.divIcon({ className: '', html: '<div class="marcador" style="background:#251832;color:#fff">P</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) })
     .bindPopup('Punto de partida').addTo(mapa);
   // Google Maps admite hasta 9 paradas intermedias: se abre el recorrido de las próximas 10, en orden.
   if (conCoord.length) {
